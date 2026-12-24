@@ -1,0 +1,32 @@
+# ResearchPilot 订阅示例。只包含公开检索词，不放入私人项目描述。
+schema_version: 1
+language: zh-CN
+profiles:
+  seismic_diffusion:
+    domain_any: [seismic, seismogram, "seismic trace", "shot gather", "CMP gather", "seismic section", "reflection data", 地震数据, 地震勘探, 地震道, 地震道集, 地震剖面]
+    focus_any: ["reflection seismic", "exploration seismology", "prestack", "poststack", "field seismic data", 地震勘探, 反射地震, 叠前, 叠后]
+    method_any: ["diffusion model", "denoising diffusion", DDPM, DDIM, "score-based generative", "diffusion posterior sampling", 扩散模型, 分数生成模型]
+    context_review: ["wave diffusion", "anisotropic diffusion", "earthquake forecasting", "velocity model", 地震预测, 速度模型]
+    # 每个方向分别执行 domain_any AND task_any，method_any 命中进入主线。
+    # 未命中方法组的结果进入对照池，按预算抽查，避免错过强基线。
+    topics:
+      - id: seismic_sr
+        name: 地震数据超分辨率
+        task_any: ["super-resolution", "super resolution", "spatial resolution enhancement", "trace interpolation", 超分辨率, 地震道插值]
+        distinguish: [空间加密, 时间采样加密, 缺道重建, 解释图像增强]
+        check: [采样间隔, 缺道模式, 观测道一致性, 构造连续性, 振幅保真]
+      - id: seismic_bwe
+        name: 地震信号拓频
+        task_any: ["bandwidth extension", "frequency extrapolation", "spectral broadening", "low-frequency reconstruction", "frequency bandwidth enhancement", 拓频, 低频外推, 高频恢复]
+        distinguish: [低频外推, 高频恢复, 双向拓频]
+        check: [输入频带, 目标频带, 频带内残差, 带外参考来源, 相位误差, 伪反射]
+      - id: seismic_denoise
+        name: 地震数据去噪
+        task_any: [denoising, "noise attenuation", "noise suppression", "ground roll removal", 去噪, 压噪, 面波压制]
+        distinguish: [随机噪声, 相干噪声, 混合噪声]
+        check: [噪声来源, 信噪比定义, 残差中的有效信号, 弱反射保留, 跨工区验证]
+    common_check: [合成或实测, 叠前或叠后, 工区划分, 参考真值, 对照方法, 消融实验, 采样步数, 推理成本]
+watch:
+  authors: [] # {name, orcid 或 openalex_id, scope: related 或 all}
+  venues: [] # {name, issn, topics: [seismic_sr]}
+  works: [] # 需要继续跟踪正式版或代码的成果 ID

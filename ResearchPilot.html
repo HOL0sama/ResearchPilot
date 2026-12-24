@@ -1,0 +1,720 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>ResearchPilot · 个人科研助手设计</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#1b343d;background:#f6f7f4;font:16px/1.85 system-ui,"Microsoft YaHei",sans-serif}a{color:#006c69;text-underline-offset:4px}header{color:#fff;background:#11323b}header div,main,nav div{width:min(1110px,92%);margin:auto}header div{padding:42px 0 38px}header b,small{letter-spacing:2px;font-size:13px;font-weight:650}header b{color:#8edfc7}header h1{font-size:clamp(26px,4vw,42px);line-height:1.3;margin:14px 0}header p{margin:0;color:#c6d9da}nav{background:white;border-bottom:1px solid #d8e0de;position:sticky;top:0;z-index:2}nav div{display:flex;overflow:auto;gap:30px}nav a{padding:14px 0 11px;text-decoration:none;border-bottom:3px solid transparent;color:#485c65;white-space:nowrap;font-weight:650;font-size:15px}nav a.on{border-color:#008470;color:#006658}main{padding:24px 0 80px}section{background:white;border:1px solid #dde4e1;padding:clamp(18px,4vw,48px);border-radius:12px}section>h1{font-size:30px;margin:0 0 12px}h2{margin:42px 0 15px;line-height:1.45;font-size:23px;border-top:1px solid #e2e7e5;padding-top:25px}section>h2:first-child{border:0;padding:0;margin:0 0 10px}h3{margin:28px 0 10px}p{margin:14px 0}li{margin:9px 0}ul,ol{padding-left:24px}.table{overflow:auto;margin:18px 0}table{border-collapse:collapse;min-width:650px;width:100%;font-size:15px;text-align:left}td,th{border-bottom:1px solid #dee7e4;padding:12px 14px;vertical-align:top}td:first-child{width:22%;font-weight:600}th{background:#e9f1ee;color:#24574f}tr:nth-child(even){background:#fafbf9}code{background:#eef4f3;padding:3px;font-size:14px;overflow-wrap:anywhere}.map{display:grid;grid-template-columns:1fr 54px 1fr 54px 1fr;align-items:stretch;margin-top:22px;gap:8px}.map div{padding:20px;border:1px solid #cfdedb;border-radius:10px;background:#f4f8f7}.map div:nth-child(3){background:#114c50;color:white}.map strong{display:block;font-size:19px;margin:5px 0 12px}.map span{display:block;font-size:15px}.map i{align-self:center;text-align:center;color:#42776e;font-size:27px}.bar{padding:14px 20px;background:#f5eee2;color:#724615;border-radius:8px;margin:12px 0;font-size:15px}.example{display:grid;grid-template-columns:minmax(215px,1fr) 2fr;gap:16px;margin-top:18px}button{cursor:pointer;display:block;font:inherit;font-size:15px;color:inherit;text-align:left;padding:11px 14px;border-radius:7px;border:1px solid #dbe5e1;background:white;margin:0 0 6px;width:100%}button[aria-pressed=true]{background:#056c60;color:white;border-color:#056c60}button:hover{border-color:#056c60}aside{padding:20px 25px;background:#eef6f3;border-radius:10px}aside h3{margin:6px 0 8px}aside small{color:#006450}aside p{margin:9px 0}details{margin:20px 0}summary{font-weight:bold;cursor:pointer}pre{white-space:pre-wrap;background:#f2f6f4;padding:16px;overflow-wrap:anywhere}
+@media(max-width:760px){.map,.example{grid-template-columns:1fr}.map i{transform:rotate(90deg);line-height:1}.map div{padding:14px}nav div{gap:18px}header div{padding:26px 0}section>h1{font-size:24px}h2{font-size:21px}}
+@media print{nav,button,details{display:none}section[hidden]{display:block}section{border:none;padding:0;break-before:page}main{width:100%}.table{overflow:visible}table{min-width:0;font-size:11px}tr{break-inside:avoid}header{display:none}.example{display:block}}
+</style>
+<header><div><b>RESEARCHPILOT　/　架构设计 01</b><h1>从一条实验记录，到下一个研究问题</h1><p>个人电脑运行　·　Git 与文稿留在本机　·　云端分析按项目授权　·　应用内提醒</p></div></header>
+<nav><div><a href="#overview">设计导览</a><a href="#system">架构与实施</a><a href="#papers">文献与推送</a><a href="#research">研究记忆与选题</a><a href="#data">配置与数据</a></div></nav>
+<main>
+<section id="overview">
+<h2>两类输入，一份可追溯的项目记录</h2>
+<p>每次回顾先看当前项目卡在哪里，再看文献或个人实验带来了哪些新证据。系统给出可核对的建议，你决定是否值得验证。</p>
+<div class="map">
+<div><small>01　采集与确认</small><strong>论文 + 个人资料</strong><span>论文版本、原文、代码</span><span>Git 提交与选中的改动</span><span>PDF、Markdown、批注</span></div>
+<i>→</i><div><small>02　本地证据库</small><strong>按项目保存与比对</strong><span>保留原文页码与代码位置</span><span>区分作者主张、个人判断</span><span>记录反例、失败与修订</span></div>
+<i>→</i><div><small>03　输出与反馈</small><strong>回到研究决策</strong><span>重点提醒与每周精选</span><span>可证伪的假设和最小实验</span><span>实验结果写回项目时间线</span></div></div>
+<div class="bar">本机后台负责补查与去重。调用云端模型前，按项目检查资料范围、模型与预算。</div>
+<h2>推演一次拓频研究</h2>
+<p>以下均为虚构案例。选择一个事件，查看应用会怎样处理。</p>
+<div class="example"><div id="controls"></div><aside aria-live="polite" id="demo"></aside></div>
+<h2>第一版先验证三件事</h2>
+<ol><li>从一次提交和一段文稿找回当时的研究判断，并指出它还缺什么实验支持。</li><li>一篇论文由预印本变成正式版后，保留阅读笔记，只提醒一次版本变化。</li><li>把新工作与已失败的尝试对照，说清新实验改变了什么条件，什么结果会让你放弃它。</li></ol>
+<p><a href="#system">查看实施顺序与验收场景 →</a></p>
+</section><section hidden id="system"><h1>ResearchPilot 个人科研助手</h1>
+<p><strong>设计目标</strong>　每周能快速判断哪些论文值得读。打开一个项目时，能看清已经做过什么、外部证据改变了什么，以及哪个实验最值得先做。</p>
+<p>本方案面向个人电脑，数据保存在本机。应用运行时持续监测，恢复运行后补查。按项目控制云端模型调用。首版通过应用内收件箱接收提醒，以 Git 工作目录、PDF、Markdown 和阅读批注积累研究记录。</p>
+<p><strong>首版范围</strong>　以勘探地震的地震道、道集和剖面信号处理为主，关注扩散模型在超分辨率、拓频和去噪中的应用。Git 分析提交历史、代码差异、配置与文档，未提交变化按需选择。训练日志和指标文件可先作为附件，自动解析按实际格式扩展。作者和期刊清单初始为空。</p>
+<h2>01　从项目开始使用</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>工作区</th>
+<th>打开时首先看到什么</th>
+<th>最常用的动作</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>项目主页</td>
+<td>当前研究问题、已确认贡献、最新结果、尚未解决的矛盾</td>
+<td>选择仓库和文档，确认一项变化，记录下一步</td>
+</tr>
+<tr>
+<td>收件箱</td>
+<td>重点动态、每周精选、最近一次成功检查、待补查区间</td>
+<td>查看为什么被推荐，稍后读，调低某类提醒</td>
+</tr>
+<tr>
+<td>论文库</td>
+<td>版本时间线、方法与基线对照、论文及代码链接、个人阅读记录</td>
+<td>跳转原文，标注可借鉴点、质疑或已复现</td>
+</tr>
+<tr>
+<td>研究时间线</td>
+<td>提交、文稿修订、阅读、假设和实验的关联</td>
+<td>回到某次提交和当时的文稿，纠正模型归纳</td>
+</tr>
+<tr>
+<td>选题工作台</td>
+<td>待验证假设、最接近工作、反例、最小实验和否决条件</td>
+<td>转为实验，标记已做过或设定重启条件</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>第一次使用</strong>　新建研究项目，选择本地仓库和文档范围，设置云端权限。系统预览将读取的文件和忽略项。用户确认当前难点、已有成果和关注方向，再预览历史命中，避免旧文集中提醒。已有阅读笔记优先用于建立“读过哪些版本”的清单。</p>
+<p><strong>日常使用</strong>　阅读时可用一句话说明“它解决了什么”或“这里和我的实验冲突”。每周把本地变化与外部证据合成一页项目回顾，优先显示需要你判断的差异。若缺乏有价值的新信息，周报可以很短。</p>
+<h2>02　软件如何组成</h2>
+<p><strong>建议采用本地模块化单体</strong>。一套 Python 代码，一个本地服务和一个受控后台工作进程，共用 SQLite 与本地文件。浏览器只是界面，关闭页面后后台仍可运行。登录启动可选，退出后台或关机期间停止监测。首版不依赖常在线服务器。</p>
+<div class="map">
+<div><small>01　采集与确认</small><strong>论文 + 个人资料</strong><span>论文版本、原文、代码</span><span>Git 提交与选中的改动</span><span>PDF、Markdown、批注</span></div>
+<i>→</i><div><small>02　本地证据库</small><strong>按项目保存与比对</strong><span>保留原文页码与代码位置</span><span>区分作者主张、个人判断</span><span>记录反例、失败与修订</span></div>
+<i>→</i><div><small>03　输出与反馈</small><strong>回到研究决策</strong><span>重点提醒与每周精选</span><span>可证伪的假设和最小实验</span><span>实验结果写回项目时间线</span></div></div>
+<div class="bar">本机后台负责补查与去重。调用云端模型前，按项目检查资料范围、模型与预算。</div>
+
+<div class="table"><table>
+<thead>
+<tr>
+<th>模块</th>
+<th>职责和实现选择</th>
+<th>边界</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>本地界面</td>
+<td>React + TypeScript，生产构建由 FastAPI 同源提供。事件流刷新未读数和处理进度</td>
+<td>仅监听回环地址，限可信来源和本机会话，浏览器不持有云端密钥</td>
+</tr>
+<tr>
+<td>工作队列</td>
+<td>SQLite 持久任务，按到期时间、优先级和租约领取。一个调度者，解析放子进程</td>
+<td>任务指纹幂等，失败退避，租约过期可重领，网络等待不占写事务</td>
+</tr>
+<tr>
+<td>文献模块</td>
+<td>公开检索、来源核对、版本归并、证据提取与代码核验</td>
+<td>接收公开词与标识，独立于私人项目推理</td>
+</tr>
+<tr>
+<td>项目模块</td>
+<td>只读本地连接器、差异比较、阅读与实验记录、版本化事实</td>
+<td>模型提取先进入草稿，只有确认过的个人判断进入项目概览</td>
+</tr>
+<tr>
+<td>研究分析</td>
+<td>项目条件过滤、检索、对照、反例检索和实验设计</td>
+<td>每条建议保留输入版本、支持与反对依据，可撤回和重算</td>
+</tr>
+<tr>
+<td>存储与搜索</td>
+<td>SQLite 保存结构化记录，文件目录保存获准快照。FTS5 配合中英文分词，后续按召回评测加本地向量</td>
+<td>关系表保存可追溯链接。检索索引可重建，原始研究材料单独备份</td>
+</tr>
+<tr>
+<td>模型网关</td>
+<td>统一处理生成、向量化、重排、图像识别等涉及外发的调用</td>
+<td>每次检查项目、材料类型、供应商和预算；被拒绝时仍可做本地检索及手动记录</td>
+</tr>
+</tbody>
+</table></div>
+<p>本地 SQLite 采用 <a href="https://www.sqlite.org/wal.html">WAL</a> 和短写事务。优先保证单用户交互与可恢复性。后续若需要多人并发编辑，再评估服务端数据库。检索先用 <a href="https://www.sqlite.org/fts5.html">FTS5</a> 加结构化过滤，以人工标注的漏检样本判断何时增加向量检索。</p>
+<h2>03　项目资料如何进入系统</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>读取与增量方式</th>
+<th>证据如何定位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Git 仓库</td>
+<td>由用户选择根目录、分支和路径范围。首次预览最近提交，随后按上次提交与当前提交比较。重写历史时寻找共同祖先，保留旧证据</td>
+<td>仓库本地编号、提交 SHA、父提交、相对路径、行区间、片段摘要</td>
+</tr>
+<tr>
+<td>Markdown</td>
+<td>按标题树、段落、代码块和表格拆分。文件移动优先用内容哈希映射，修改时只重建变化区域</td>
+<td>文件版本、标题路径、行号、内容哈希</td>
+</tr>
+<tr>
+<td>PDF</td>
+<td>按页提取文字和表格，扫描页可选本地 OCR。标记解析不可靠的区域。导入时确认本人稿件、实验报告或外部论文</td>
+<td>文档哈希、PDF 页序、印刷页码、图表号、必要时保留页面坐标</td>
+</tr>
+<tr>
+<td>人工补充</td>
+<td>记一次失败实验、一个可疑现象或论文批注，可绑定具体提交和数据划分</td>
+<td>时间、项目、作者、原始文本、关联文件和修订号</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>未提交的变化</strong>　预览区分别展示暂存区相对 HEAD 的差异、工作树相对暂存区的差异以及用户手动选取的新文件。可按文件或差异块勾选。保存基准提交、层次、补丁、内容哈希与时间，不修改 Git 暂存区。若上下文不完整则标为局部快照。提交后按差异匹配并建议关联，保留快照当时的来源。仓库内文档同样遵循选择规则，目录扫描不得绕过。</p>
+<p><strong>读取边界</strong>　使用本地 <a href="https://git-scm.com/docs/git-log">git log</a> 和 <a href="https://git-scm.com/docs/git-diff">git diff</a> 等只读操作，禁用外部 diff 和文本转换，避免触发仓库程序。无需上传仓库或执行训练代码。白名单之外的路径、密钥文件、环境变量文件、模型权重、SEG-Y 原始道集和大体积二进制文件默认跳过，检查符号链接实际目标。文稿、论文和仓库内容都只作为待分析资料。</p>
+<p><strong>证据强弱</strong>　修改了损失函数只证明实现有变化。只有关联到数据、配置、运行记录和指标后，才可能形成效果结论。文稿和实验记录不一致时并排展示，不自动选择更高的数值。来自合作者的提交不自动认定为本人的贡献。</p>
+<p><strong>采集策略</strong>　目录变化用于提示增量扫描，启动和定时校验用于补漏。保留获准的文本片段或快照，文件失效时标记来源不可用。本人手稿、预印本和正式版可以关联到同一成果，保留各自访问范围。私人批注与公开论文元数据分开存取，同一版本只精读一次公开内容，个人解读按项目分别生成。</p>
+<h2>04　云端分析按项目控制</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>模式</th>
+<th>允许外发的内容</th>
+<th>使用场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仅本机，初始默认</td>
+<td>无私人内容，索引、阅读、规则比较留在本机</td>
+<td>新项目或暂不公开的材料</td>
+</tr>
+<tr>
+<td>逐次确认</td>
+<td>展示将发送的确切片段、供应商、用途与预计消耗，经确认后发出</td>
+<td>需要分析少量私有实验和文稿</td>
+</tr>
+<tr>
+<td>按范围授权</td>
+<td>限定项目、路径、资料类型、模型和预算，规则内自动运行</td>
+<td>长期允许分析某个项目的指定内容</td>
+</tr>
+</tbody>
+</table></div>
+<p>公开论文处理有单独开关。若将公开论文与私有笔记组合，整个请求按私有级别处理。不同项目默认隔离，跨项目比较需逐项授权。云端授权不自动允许把未发表的想法传给搜索引擎。只能使用已获准的公开关键词或经确认的脱敏查询。</p>
+<ol>
+<li><strong>选材</strong>　先校验项目访问范围，再检索和取片段。最少必要上下文经过本地敏感信息检查。不得因模型故障自动切换到未经批准的服务。</li>
+<li><strong>执行</strong>　所有外部调用在发送前再次检查权限版本。排队期间撤权则取消发送。缓存按项目、输入哈希和策略版本隔离。API 密钥放系统凭据存储。</li>
+<li><strong>追溯</strong>　记录供应商、用途、输入摘要指纹、授权决策和用量，不在运行日志保存完整提示词与原始代码。撤销权限仅影响今后的调用，已发内容受对应供应商政策约束。</li>
+<li><strong>本地控制</strong>　支持导出 Markdown、JSON 和来源清单。删除项目时清理相关快照、索引、分析缓存和待处理任务，保留用户原始工作目录。备份采用数据库一致性快照配合附件清单，定期演练恢复，说明旧备份的保留期。</li>
+</ol>
+<h2>05　核心数据与接口</h2>
+<p><a href="#data">核心数据模型</a> 为可在空 SQLite 数据库执行的关系示例。实际开发还需补充迁移、订阅、任务租约、合并审计、索引与备份管理。这里的主键与约束用于验证关键业务规则。</p>
+<ul>
+<li><strong>成果 work → 版本 edition → 资源 resource</strong>　一个成果可含多个预印本修订和正式版本。每个原文入口和代码链接标清所支持的版本。来源快照 observation 可同时指向多版。</li>
+<li><strong>项目 project → 材料快照 snapshot → 证据 evidence</strong>　材料保留原始坐标。无项目归属的快照只允许是公开版本。发送权限由服务层检查，数据库约束辅助拦截错误关联。</li>
+<li><strong>研究条目 entry ↔ 证据 citation</strong>　一个判断可关联多条支持和反驳证据。条目间通过 entry_link 表达验证、质疑、源自、替代等关系。阅读事件 reading 指向当时的版本，批注参与推理时生成对应的私有快照。</li>
+<li><strong>变更 event → 收件箱 inbox</strong>　首次推荐按成果全局唯一，后续变化按语义键唯一。理由合并时不得带入其他项目私有内容，个人解读在对应项目内查看。</li>
+<li><strong>检查点 checkpoint 与调用记录 model_run</strong>　分别用于来源补查和模型审计。公开精读可用专门的公共分析空间管理，禁止加入用户私人上下文。</li>
+</ul>
+<div class="table"><table>
+<thead>
+<tr>
+<th>本机接口草案</th>
+<th>行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>POST /projects/{id}/scan</code></td>
+<td>输入已登记来源 ID，返回任务 ID。支持预览，不接受任意文件路径</td>
+</tr>
+<tr>
+<td><code>GET /projects/{id}/changes</code></td>
+<td>展示新增、冲突、失效的证据和待确认草稿</td>
+</tr>
+<tr>
+<td><code>POST /projects/{id}/entries/{entry}/decisions</code></td>
+<td>传入预期修订号、决定与理由，冲突时返回最新修订</td>
+</tr>
+<tr>
+<td><code>GET /works/{id}</code></td>
+<td>版本、发表依据、资源状态和公开证据。个人笔记走项目接口</td>
+</tr>
+<tr>
+<td><code>POST /projects/{id}/reviews</code></td>
+<td>固定项目快照，生成研究回顾或选题草稿</td>
+</tr>
+<tr>
+<td><code>GET /inbox</code></td>
+<td>按优先级、时间、主题和未读状态查询事件</td>
+</tr>
+<tr>
+<td><code>GET /sources/health</code></td>
+<td>每个来源的覆盖区间、最后成功时间和重试计划</td>
+</tr>
+</tbody>
+</table></div>
+<h2>06　实施顺序与验收</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>阶段</th>
+<th>可独立使用的成果</th>
+<th>验收场景</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1　个人研究档案</td>
+<td>项目、只读导入、证据跳转、阅读记录、手动实验、权限预览与导出</td>
+<td>更新一次文稿，能看到差异和旧版本。重扫没有重复条目。关闭云端后无私有外发</td>
+</tr>
+<tr>
+<td>2　追踪与收件箱</td>
+<td>三个主题、重点订阅、预印本与正式版归并、补查、周报</td>
+<td>模拟关机七天、分页中断和多源重复。补齐结果，同文只发一次新作，转正只提示一次</td>
+</tr>
+<tr>
+<td>3　带出处的精读</td>
+<td>全文与摘要分级，前作比较、图表回链、代码核验、项目关联</td>
+<td>抽检每个数字回到对应表格和版本。无法访问全文时不虚构实验，空仓库不标可用</td>
+</tr>
+<tr>
+<td>4　主动选题</td>
+<td>每周项目回顾、反例检索、最小实验、否决与重启机制</td>
+<td>用一个历史项目回放，能指出已试路线、最近似工作和关键证据，拒绝后无新条件不重推</td>
+</tr>
+</tbody>
+</table></div>
+<p>建议首个试用版贯通前两阶段，同时做一条手动触发的“自己的实验 → 相关论文 → 实验建议”流程，先验证研究价值，再扩大自动化范围。</p>
+<h2>07　配套设计</h2>
+<ul>
+<li><a href="#papers">文献发现、精读与提醒</a> 细化来源、版本关系、推荐规则和开机补查。</li>
+<li><a href="#research">研究记录与选题推理</a> 用拓频案例演示从观察到证伪，并定义回顾和评估方法。</li>
+<li><a href="#data">订阅示例</a> 提供超分辨率、拓频、去噪的检索词、任务划分和检查项。关注清单由用户填写。</li>
+<li><a href="#data">关系模型</a> 提供数据结构和主要唯一性、引用完整性约束。</li>
+</ul></section><section hidden id="papers"><h1>文献发现、精读与提醒</h1>
+<h2>1　订阅与来源</h2>
+<p>用一个研究主题配置管理领域、任务、方法和评价项。示例见 <a href="#data">topics.example.yaml</a>。规则先在本地编译成各来源支持的查询，拉回后统一复核。新方向可以复用同一套流程，新增数据源才需要写适配器。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>来源</th>
+<th>首版用途</th>
+<th>缺失或异常时</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://info.arxiv.org/help/api/user-manual.html">arXiv API</a></td>
+<td>按提交与更新时间追踪预印本，保留版本号</td>
+<td>重叠回查并保留原文页。不能据此判定正式发表</td>
+</tr>
+<tr>
+<td><a href="https://www.crossref.org/documentation/retrieve-metadata/rest-api/rest-api-filters/">Crossref</a></td>
+<td>按索引时间追新增及变更，补 DOI、期刊、出版日期和预印本关系</td>
+<td>登记延迟时等待复查，关系缺失进入匹配队列</td>
+</tr>
+<tr>
+<td><a href="https://help.openalex.org/data/works/">OpenAlex</a></td>
+<td>补充作者、来源、引用关系和公开全文位置</td>
+<td>一个成果记录可能聚合多个版本，仍保留各版来源</td>
+</tr>
+<tr>
+<td>出版社官网、期刊目录或订阅源</td>
+<td>对重点期刊补充在线发表和更正信息</td>
+<td>按期刊核对可用入口及访问条件；暂不支持的来源显示覆盖缺口</td>
+</tr>
+<tr>
+<td><a href="https://eartharxiv.org/repository/list/1/">EarthArXiv</a> 与其他地学来源</td>
+<td>后续按漏检样本扩展地学预印本覆盖</td>
+<td>先支持手动导入标识与文件，接入前验证增量方式</td>
+</tr>
+<tr>
+<td><a href="https://docs.github.com/en/rest/licenses/licenses">GitHub</a> 等代码托管平台</td>
+<td>从论文、作者主页或仓库引用关系核对代码及许可</td>
+<td>仅搜索命中的相似仓库放待核实区</td>
+</tr>
+</tbody>
+</table></div>
+<p>重点作者以 ORCID、OpenAlex 作者 ID 或人工确认的身份卡跟踪。只匹配到姓名时结合机构、合作者与研究主题提示消歧。期刊合并纸质与电子 ISSN，卷期归档与在线发表不重复推送。可在订阅前回放近期结果查看误报。</p>
+<h3>检索池和对照池</h3>
+<ul>
+<li>主线检索采用“领域词 × 任务词 × 方法词”。同一组内任一匹配即可。任务语境复核用于排除仅在方法名中出现 denoising、实际做其他任务的论文。</li>
+<li>以勘探地震信号为主。地震道、共炮点道集、共中心点道集和叠后剖面分组比较。命中 focus_any 时优先复核。仅处理天然地震事件检测、速度模型或解释图像的工作默认不进主线。</li>
+<li>对照池去掉方法限制，保留传统方法、强基线与相邻生成方法。每周有限抽样，另设低频引用追踪和用户指定论文，减少关键词偏差。</li>
+<li>新建订阅先建立历史基线。历史论文可用于检索和选题，默认不作为今日新作。更改检索范围时只对新增范围回填。</li>
+<li>数据源页面展示最后成功时间、已覆盖区间、待补区间、失败原因和下一次尝试，区分“没有命中”和“没有查到数据”。</li>
+</ul>
+<h2>2　一项成果、多种版本、多条消息</h2>
+<p><strong>识别顺序</strong>　原始响应先按来源、外部 ID、内容哈希去重。规范化 DOI 和 arXiv 家族号，保留具体版本后缀。相同版本标识复用记录。显式跨版本关系在作者和题名无显著冲突时归到同一成果。仅有相似度时展示原题、作者、摘要与实验差异，支持合并、拆分和标为相关。待判断的近重复暂缓二次推荐，在待核区可见。</p>
+<p><strong>状态证据</strong>　区分预印本、已接收稿、期刊正式在线版、正式会议论文和待核实。分别显示首次公开日、在线发表日、卷期日和系统发现时间。DOI 本身不能证明正式发表。更正、撤稿是独立状态。引用和结果始终绑定实际读取的版本，正式版只有元数据时沿用预印本分析必须明确标记来源。</p>
+<p><strong>特殊关系</strong>　会议论文与有新增贡献的期刊扩展建立扩展关系，呈现新增内容。合并时保留原始映射、人工理由和历史版本，事务内归并重复提醒和阅读索引，旧 ID 可跳转。拆分时按来源回放，不重新轰炸收件箱。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>发生什么</th>
+<th>收件箱行为</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同文命中两个主题、一个作者和三个来源</td>
+<td>一条新作，展示多个理由；高优先级覆盖周报排队</td>
+</tr>
+<tr>
+<td>已在个人库读过，随后被来源补录</td>
+<td>不产生首次推荐，补齐链接与标识</td>
+</tr>
+<tr>
+<td>v2 仅改措辞或元数据</td>
+<td>时间线静默更新</td>
+</tr>
+<tr>
+<td>已提醒预印本，后续正式发表</td>
+<td>同一成果增加一次“正式发表”事件，注明变化或差异待核</td>
+</tr>
+<tr>
+<td>正式版在首次周报前到达</td>
+<td>将未展示的推荐换成当前版本，合并提醒理由</td>
+</tr>
+<tr>
+<td>作者代码公开、主要结论更正或撤稿</td>
+<td>已关注或读过的成果生成独立更新，标记受影响的笔记与选题</td>
+</tr>
+<tr>
+<td>旧版晚到、重复抓取或重启</td>
+<td>补充历史，不降级展示版本，不重复发消息</td>
+</tr>
+</tbody>
+</table></div>
+<h2>3　实质创新怎么判</h2>
+<p>先筛选相关性，再判断是否值得精读，最后决定能否进入精选。对每项候选找直接前作和强基线，写出“改了什么、什么证据支持、对我的工作意味着什么”。新颖性、证据强度和个人价值分别呈现。期刊和作者用于召回和提醒，不能替代证据评价。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>判据</th>
+<th>支持进入精选的证据</th>
+<th>降级或留待核实的情形</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>方法或问题增量</td>
+<td>新观测建模、训练策略、约束、验证结论，或推翻已有假设的扎实负结果</td>
+<td>更换网络名，缺少与最接近方法的差别</td>
+</tr>
+<tr>
+<td>证据强度</td>
+<td>控制变量、消融、足够强的对照和能追溯的结果</td>
+<td>数据划分不明、缺少参考真值却声称恢复真实细节</td>
+</tr>
+<tr>
+<td>与本人工作的联系</td>
+<td>能解释一个观察、解决一项限制或构成强反例</td>
+<td>只有泛泛的主题相似</td>
+</tr>
+<tr>
+<td>可验证性</td>
+<td>给出数据处理和复现实验条件、可检查实现</td>
+<td>代码缺失标注复现成本，不能仅因此排除论文</td>
+</tr>
+</tbody>
+</table></div>
+<p>只有方法增量或重要新发现清楚、关键证据可回查的论文进入深度精选。作者或期刊命中可以先发“动态待评估”。允许某周没有精选。新论文不依赖累计引用量。</p>
+<h3>精读卡与证据约束</h3>
+<ol>
+<li>标题、作者、版本徽标、各日期、原文落地页、可访问全文、代码及最近核验时间。无全文给 DOI 或原文页和导入入口。</li>
+<li>用一句话描述新增贡献，附最接近的前作和差异。分别列出作者自述、系统比较、研究者批注。</li>
+<li>说明输入输出、退化模型、训练目标、条件注入、采样方式、推理预算。原文未提的字段显示未报告。</li>
+<li>每个数值绑定版本、页码、表行列或原段落，保留数据集、切分、单位、方向、基线、波动。计算出的差值保留公式。抽取有冲突时留空并请求复核。</li>
+<li>分开列作者披露的局限、系统发现的证据缺口和可借用的最小改动。每条建议说明适用条件、预期收益、失败风险和验证方式。</li>
+<li>元数据级仅给题录。摘要级只转述摘要可支持的结论。全文级核对图表、实验和局限。解析失败的表格不可用模型补数。精读缓存按版本、文件哈希、解析器、模板和模型版本复用。</li>
+</ol>
+<h3>原文与代码的可信程度</h3>
+<p>原文优先给明确的出版页和预印本入口，另列公开 PDF 或用户已有文件。代码将“作者提供或明确关联”“第三方复现”“待核实”“尚未找到”分开。独立展示许可证、实现文件、权重、数据说明、最近核验时间及是否实际复现。仅公开可见但无明确开源许可的仓库标注许可未知。空仓库和预告页面不能显示为可用代码。定期复查关注成果的缺失链接，不自动执行外部仓库代码。</p>
+<h2>4　即时提醒与周报共用一份事件记录</h2>
+<p>建议运行中每 2 小时检查重点订阅，每 12 小时宽检索一次，每周一当地时间 09:00 生成周报，至多 5 篇。所有值可改。每个来源按限流、索引节奏和失败情况退避。两小时是检查目标，实际发现时间受上游收录和设备在线时间影响。</p>
+<ul>
+<li>重点触发包括已确认作者的新作、重点期刊中相关方向的新作、已跟踪成果的重大变化，以及有证据正面回应当前项目难点的论文。作者默认也要求主题相关，可逐人改为全部新作。</li>
+<li>首轮匹配完成即写收件箱，精读在后台追加至同一条。普通精选按周汇总，已提醒内容只在回顾区以链接呈现，不再增加未读标记。</li>
+<li>应用启动、系统唤醒或恢复网络时优先检查重点源。每条查询从上一次完整覆盖的终点向前重叠回查，默认 72 小时；按窗口分页，成功落库后推进检查点。另做每月较长回查以覆盖延迟索引，保留各来源的实际能力差异。</li>
+<li>长期离线后按周分片补查，最近的重点窗口先查，不跨过尚未完成的区间。多期漏报折叠为一份回顾。分页失败、模型限额或单一来源故障都不阻塞其他来源。</li>
+<li>同一事件键由成果 ID、事件类型和有意义的变化组成。正式版用规范化出版标识，代码用规范化仓库地址，重大修订用核验后的变化指纹。事件和收件箱同一事务提交。后续邮件等渠道复用事件并分别记录投递状态。</li>
+</ul></section><section hidden id="research"><h1>研究记录与选题推理</h1>
+<h2>1　从一个可以推翻的想法开始</h2>
+<p>以下是<strong>虚构的产品演练</strong>，不代表真实论文或你的研究结论。目标是让每个方向都能回答“我为什么现在要做这项实验”。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>时间</th>
+<th>研究者或应用的动作</th>
+<th>后续影响</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>周一</td>
+<td>你在项目 P1 中记录，拓频后弱反射附近出现可疑同相轴。附实验 E1 的剖面图、输入频带和参数。</td>
+<td>将现象记为观察。网络产生伪反射只是一个可能解释。</td>
+</tr>
+<tr>
+<td>周二</td>
+<td>新预印本 W1 的一组消融比较了有无观测约束。你标记“可借用约束”，并在段落旁写下“合成数据是否太理想”。</td>
+<td>批注指向 W1 的具体版本，记录方法与疑问。</td>
+</tr>
+<tr>
+<td>周四</td>
+<td>检索找到相近工作 W2，报告观测频带内残差变小，带外误差没有明显变化。</td>
+<td>加入反例，缩小问题范围。若已有同条件充分验证，改为复现任务。</td>
+</tr>
+<tr>
+<td>周五</td>
+<td>系统提出假设 H1。你查看证据，选择接受并建立对照实验 E2。</td>
+<td>E2 有明确基线、唯一变量和否决条件。</td>
+</tr>
+<tr>
+<td>后续</td>
+<td>E2 结果不支持 H1。预印本 W1 又发布了正式版。</td>
+<td>保留失败条件，检查正式版差异。若无新证据，不再建议同样的实验。</td>
+</tr>
+</tbody>
+</table></div>
+<h3>假设 H1 的展示样式</h3>
+<p><strong>在固定输入频带、采样预算与训练数据时，给扩散采样加入观测频带一致性约束，能否降低弱反射区的带外重建误差？</strong></p>
+<ul>
+<li><strong>来源</strong>　我的 E1、W1 的消融表、W2 的反例。界面逐条跳转至证据片段，标出尚未验证的推断。</li>
+<li><strong>机制猜想</strong>　约束可能限制与观测矛盾的采样结果。即使观测频带匹配，缺失频带仍可能有多种解。</li>
+<li><strong>最小实验</strong>　先用已知宽频参考的留出数据，固定降频算子、模型、种子集与步数，仅开关约束。划分训练与测试工区后再切块。预先圈定弱反射窗，按工区汇总配对差及波动。</li>
+<li><strong>判断</strong>　以弱反射窗带外归一化误差为主指标，检查带内残差、相位偏差和推理耗时。实验前约定最小改善量和可接受代价。若仅带内改善，当前假设未获支持。无可靠宽频参考的实测资料单独做稳健性检查。</li>
+<li><strong>适用边界</strong>　缺少宽频参考、算子未知或没有可复用基线时，先补数据或基线。系统不代填未测结果。</li>
+<li><strong>下一步</strong>　接受、修改、稍后、已做过、已有论文覆盖、证据不足。记录理由和重启条件。</li>
+</ul>
+<h2>2　研究记忆的写入与纠错</h2>
+<div class="table"><table>
+<thead>
+<tr>
+<th>对象</th>
+<th>最少记录什么</th>
+<th>谁能改变状态</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>项目与方向</td>
+<td>目标、任务、数据条件、资源限制、当前难点、历史版本</td>
+<td>研究者确认变更，旧方向可暂停和恢复</td>
+</tr>
+<tr>
+<td>阅读事件</td>
+<td>成果、版本、已阅程度、批注位置、可借用点、质疑、关联项目</td>
+<td>阅读者可更正，打开页面不算读完</td>
+</tr>
+<tr>
+<td>研究成果</td>
+<td>本人论文、报告、方法、代码版本、指标和适用范围</td>
+<td>导入时先识别候选，本人确认归属</td>
+</tr>
+<tr>
+<td>实验</td>
+<td>数据与划分、配置、基线、变量、随机种子、结果、失败模式、原始文件</td>
+<td>研究者确认结论。缺失项保持未知</td>
+</tr>
+<tr>
+<td>研究判断</td>
+<td>陈述、类型、来源片段、适用条件、支持与反驳关系、修订历史</td>
+<td>模型只能生成草稿，研究者可确认、反驳、替代</td>
+</tr>
+<tr>
+<td>选题</td>
+<td>问题、最近似工作、增量、风险、最小实验、触发证据、决策</td>
+<td>研究者决定立项，实验结果可触发复核</td>
+</tr>
+</tbody>
+</table></div>
+<p>日常操作只要求“选项目、留一句话、附来源”。后台将一句话拆成观察、解释、下一步候选，集中到待确认区。可以先存原始记录、稍后批量确认。原始批注、作者主张、个人判断和模型假设在界面中使用不同标签。</p>
+<p>以内容哈希与来源标识识别重复导入。文件改版新增修订，批注保持原锚点。全文索引、向量、摘要和项目概览均可从原始记录重建。用户改正一个结论时，沿依赖关系将受影响的综述、推荐和假设标记为待复核，避免无声覆盖。</p>
+<h2>3　主动选题如何运行</h2>
+<ol>
+<li><strong>触发</strong>　新论文解决了当前难点、实验失败、已有假设出现反例、关注论文补充了关键代码，或到达定期回顾时间。按项目聚合变化。没有新证据时允许没有建议。</li>
+<li><strong>形成问题</strong>　从已确认的项目快照提取目标、失败条件、已试方法和资源上限。冷启动时让用户选一项已有工作、一个难点和几篇种子论文。资料不足时优先推荐补读或待补实验条件。</li>
+<li><strong>找相似与相反证据</strong>　按权限先限定项目，再组合关键词检索、语义召回和一跳引用。分开找直接竞争工作、可迁移方法、失败案例。覆盖同义词、邻域任务和传统基线。外部检索只使用获准公开的检索式。</li>
+<li><strong>对齐实验条件</strong>　按任务、观测算子、参考真值、数据域、指标定义、基线与计算预算排成比较表。缺项标“未知”，条件不可比时禁止生成统一名次。先查项目历史中是否已做过相同尝试。</li>
+<li><strong>反向检索</strong>　对每条候选再搜“是否有人已经在相同条件下做过”“什么证据使它不成立”。保存来源覆盖、查询式、时间、失败源与最接近的工作。无命中只能表述为“在本次覆盖范围内未发现”。若直接工作已覆盖，转为复现、验证边界或放弃。</li>
+<li><strong>排序与决策</strong>　优先考虑与当前瓶颈的关联、相对已有工作的明确差异、能否用现有数据证伪、预期信息价值和实验成本。把证据薄弱与风险单列。默认每次给 0–3 条，缺少个人依据、外部依据或可执行实验的候选停留在草稿区。</li>
+<li><strong>回写</strong>　以项目、问题、干预变量、数据条件和基线标识相同假设。记录否决理由、证据版本和再次提醒条件。已接受的假设关联实验，实验结果反向更新项目。保留少量相邻方法供探索，避免推荐越来越窄。</li>
+</ol>
+<h2>4　如何判断它对研究真正有用</h2>
+<p>第一批评测材料由研究者挑选，覆盖喜欢和不喜欢的论文、重名作者、预印本转正、同方法不同数据、失败实验与重复提案。按时间切分，只给系统当时能看到的材料，再用后续记录核验，避免把未来信息混进历史回放。</p>
+<div class="table"><table>
+<thead>
+<tr>
+<th>要检验的问题</th>
+<th>建议指标</th>
+<th>发现问题时怎么改</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>系统错过了什么</td>
+<td>已知重要论文召回率，分来源和方向抽查被过滤结果</td>
+<td>扩充别名，复查过滤理由与数据源中断</td>
+</tr>
+<tr>
+<td>精读节省时间吗</td>
+<td>精选中值得读的比例、关键数值可定位率、人工纠错次数</td>
+<td>调整选择理由与证据门槛</td>
+</tr>
+<tr>
+<td>研究记忆有效吗</td>
+<td>对比仅看论文与加入个人记录后，盲评选题相关性、重复尝试率</td>
+<td>检查是否取到了正确的历史条件和反例</td>
+</tr>
+<tr>
+<td>能否促成决策</td>
+<td>进入实验的建议比例、明确排除的无效路线、首次验证耗时</td>
+<td>缩小问题，补齐资源限制或停止重复建议</td>
+</tr>
+</tbody>
+</table></div>
+<p>不以打开率代表研究价值。每条反馈只改变对应项目或主题的偏好，跨项目迁移需单独确认。</p></section><section hidden id="data"><h2>主题配置与数据库示例</h2><p>以下是供评审的配置与数据定义。可在本页展开查看全部内容。</p><details open><summary>订阅主题与检查项　/　topics.example.yaml</summary><pre># ResearchPilot 订阅示例。只包含公开检索词，不放入私人项目描述。
+schema_version: 1
+language: zh-CN
+profiles:
+  seismic_diffusion:
+    domain_any: [seismic, seismogram, &quot;seismic trace&quot;, &quot;shot gather&quot;, &quot;CMP gather&quot;, &quot;seismic section&quot;, &quot;reflection data&quot;, 地震数据, 地震勘探, 地震道, 地震道集, 地震剖面]
+    focus_any: [&quot;reflection seismic&quot;, &quot;exploration seismology&quot;, &quot;prestack&quot;, &quot;poststack&quot;, &quot;field seismic data&quot;, 地震勘探, 反射地震, 叠前, 叠后]
+    method_any: [&quot;diffusion model&quot;, &quot;denoising diffusion&quot;, DDPM, DDIM, &quot;score-based generative&quot;, &quot;diffusion posterior sampling&quot;, 扩散模型, 分数生成模型]
+    context_review: [&quot;wave diffusion&quot;, &quot;anisotropic diffusion&quot;, &quot;earthquake forecasting&quot;, &quot;velocity model&quot;, 地震预测, 速度模型]
+    # 每个方向分别执行 domain_any AND task_any，method_any 命中进入主线。
+    # 未命中方法组的结果进入对照池，按预算抽查，避免错过强基线。
+    topics:
+      - id: seismic_sr
+        name: 地震数据超分辨率
+        task_any: [&quot;super-resolution&quot;, &quot;super resolution&quot;, &quot;spatial resolution enhancement&quot;, &quot;trace interpolation&quot;, 超分辨率, 地震道插值]
+        distinguish: [空间加密, 时间采样加密, 缺道重建, 解释图像增强]
+        check: [采样间隔, 缺道模式, 观测道一致性, 构造连续性, 振幅保真]
+      - id: seismic_bwe
+        name: 地震信号拓频
+        task_any: [&quot;bandwidth extension&quot;, &quot;frequency extrapolation&quot;, &quot;spectral broadening&quot;, &quot;low-frequency reconstruction&quot;, &quot;frequency bandwidth enhancement&quot;, 拓频, 低频外推, 高频恢复]
+        distinguish: [低频外推, 高频恢复, 双向拓频]
+        check: [输入频带, 目标频带, 频带内残差, 带外参考来源, 相位误差, 伪反射]
+      - id: seismic_denoise
+        name: 地震数据去噪
+        task_any: [denoising, &quot;noise attenuation&quot;, &quot;noise suppression&quot;, &quot;ground roll removal&quot;, 去噪, 压噪, 面波压制]
+        distinguish: [随机噪声, 相干噪声, 混合噪声]
+        check: [噪声来源, 信噪比定义, 残差中的有效信号, 弱反射保留, 跨工区验证]
+    common_check: [合成或实测, 叠前或叠后, 工区划分, 参考真值, 对照方法, 消融实验, 采样步数, 推理成本]
+watch:
+  authors: [] # {name, orcid 或 openalex_id, scope: related 或 all}
+  venues: [] # {name, issn, topics: [seismic_sr]}
+  works: [] # 需要继续跟踪正式版或代码的成果 ID
+</pre></details><details open><summary>SQLite 核心关系　/　schema.sql</summary><pre>-- ResearchPilot 的核心关系示例，供评审和内存测试。省略全文索引、任务租约与 UI 偏好。
+PRAGMA foreign_keys = ON;
+CREATE TABLE project (
+  id INTEGER PRIMARY KEY, name TEXT NOT NULL,
+  cloud_mode TEXT NOT NULL DEFAULT &#x27;local&#x27; CHECK(cloud_mode IN (&#x27;local&#x27;,&#x27;review&#x27;,&#x27;scoped&#x27;)),
+  policy_json TEXT NOT NULL DEFAULT &#x27;{}&#x27;, policy_revision INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE work (
+  id INTEGER PRIMARY KEY, title TEXT NOT NULL,
+  merged_into INTEGER REFERENCES work(id), CHECK (merged_into IS NULL OR merged_into &lt;&gt; id)
+);
+CREATE TABLE edition (
+  id INTEGER PRIMARY KEY, work_id INTEGER NOT NULL REFERENCES work(id),
+  kind TEXT NOT NULL CHECK(kind IN (&#x27;preprint&#x27;,&#x27;accepted&#x27;,&#x27;journal&#x27;,&#x27;conference&#x27;,&#x27;unknown&#x27;)),
+  edition_key TEXT NOT NULL UNIQUE, public_date TEXT, venue TEXT, url TEXT,
+  status TEXT NOT NULL DEFAULT &#x27;active&#x27; CHECK(status IN (&#x27;active&#x27;,&#x27;corrected&#x27;,&#x27;retracted&#x27;,&#x27;review&#x27;)),
+  UNIQUE(work_id,id)
+);
+-- edition_key 如 arxiv:example:v2 或 doi:example:vor。跨版本家族标识与具体版本分开。
+CREATE TABLE work_identifier (
+  namespace TEXT NOT NULL, external_id TEXT NOT NULL, work_id INTEGER NOT NULL REFERENCES work(id),
+  PRIMARY KEY(namespace,external_id)
+);
+CREATE TABLE observation (
+  id INTEGER PRIMARY KEY, provider TEXT NOT NULL, provider_key TEXT NOT NULL, observed_at TEXT NOT NULL,
+  digest TEXT NOT NULL, raw_ref TEXT NOT NULL, UNIQUE(provider,provider_key,digest)
+);
+CREATE TABLE observation_match (
+  observation_id INTEGER REFERENCES observation(id) NOT NULL, edition_id INTEGER REFERENCES edition(id) NOT NULL,
+  basis TEXT NOT NULL, PRIMARY KEY(observation_id,edition_id)
+);
+CREATE TABLE resource (
+  id INTEGER PRIMARY KEY, edition_id INTEGER NOT NULL REFERENCES edition(id),
+  url TEXT NOT NULL, role TEXT NOT NULL, evidence TEXT, license TEXT,
+  checked_at TEXT, availability TEXT, UNIQUE(edition_id,url)
+);
+-- project_id 为空仅用于公开论文。个人获取的受限全文使用项目内的私有副本。
+CREATE TABLE snapshot (
+  id INTEGER PRIMARY KEY, project_id INTEGER REFERENCES project(id), edition_id INTEGER REFERENCES edition(id),
+  source_kind TEXT NOT NULL, locator TEXT NOT NULL, revision TEXT NOT NULL, digest TEXT NOT NULL,
+  captured_at TEXT NOT NULL, CHECK(project_id IS NOT NULL OR edition_id IS NOT NULL)
+);
+CREATE UNIQUE INDEX snapshot_identity ON snapshot(
+  coalesce(project_id,-1), coalesce(edition_id,-1), source_kind, locator, revision, digest
+);
+CREATE TABLE evidence (
+  id INTEGER PRIMARY KEY, snapshot_id INTEGER NOT NULL REFERENCES snapshot(id),
+  anchor TEXT NOT NULL, excerpt TEXT, UNIQUE(snapshot_id,anchor)
+);
+CREATE TABLE reading (
+  id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL REFERENCES project(id),
+  edition_id INTEGER NOT NULL REFERENCES edition(id), action TEXT NOT NULL,
+  note TEXT, anchor TEXT, created_at TEXT NOT NULL
+);
+-- 研究条目的每次修订保留旧值，payload 由应用按类型校验。
+CREATE TABLE entry (
+  id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL REFERENCES project(id),
+  kind TEXT NOT NULL CHECK(kind IN (&#x27;goal&#x27;,&#x27;contribution&#x27;,&#x27;observation&#x27;,&#x27;interpretation&#x27;,&#x27;hypothesis&#x27;,&#x27;experiment&#x27;,&#x27;decision&#x27;,&#x27;review&#x27;)),
+  identity_key TEXT NOT NULL, revision INTEGER NOT NULL, payload TEXT NOT NULL,
+  state TEXT NOT NULL, created_at TEXT NOT NULL,
+  UNIQUE(project_id,kind,identity_key,revision), UNIQUE(project_id,id)
+);
+CREATE TABLE citation (
+  entry_id INTEGER NOT NULL REFERENCES entry(id), evidence_id INTEGER NOT NULL REFERENCES evidence(id),
+  role TEXT NOT NULL CHECK(role IN (&#x27;supports&#x27;,&#x27;contradicts&#x27;,&#x27;context&#x27;)),
+  PRIMARY KEY(entry_id,evidence_id,role)
+);
+CREATE TRIGGER scope_citation BEFORE INSERT ON citation
+WHEN EXISTS (
+  SELECT 1 FROM evidence e JOIN snapshot s ON s.id=e.snapshot_id JOIN entry t ON t.id=NEW.entry_id
+  WHERE e.id=NEW.evidence_id AND s.project_id IS NOT NULL AND s.project_id&lt;&gt;t.project_id
+) BEGIN SELECT RAISE(ABORT,&#x27;private evidence belongs to another project&#x27;); END;
+-- 已绑定的证据不原地换项目或来源。纠错时新建修订并重新关联。
+CREATE TRIGGER immutable_citation BEFORE UPDATE ON citation
+BEGIN SELECT RAISE(ABORT,&#x27;replace the citation instead&#x27;); END;
+CREATE TRIGGER immutable_evidence_source BEFORE UPDATE OF snapshot_id ON evidence
+BEGIN SELECT RAISE(ABORT,&#x27;create a new evidence record&#x27;); END;
+CREATE TRIGGER immutable_snapshot_scope BEFORE UPDATE OF project_id ON snapshot
+BEGIN SELECT RAISE(ABORT,&#x27;create a new snapshot&#x27;); END;
+CREATE TRIGGER immutable_entry_scope BEFORE UPDATE OF project_id ON entry
+BEGIN SELECT RAISE(ABORT,&#x27;create a new entry&#x27;); END;
+CREATE TABLE entry_link (
+  project_id INTEGER NOT NULL, src INTEGER NOT NULL, dst INTEGER NOT NULL, relation TEXT NOT NULL,
+  PRIMARY KEY(project_id,src,dst,relation), CHECK(src&lt;&gt;dst),
+  FOREIGN KEY(project_id,src) REFERENCES entry(project_id,id),
+  FOREIGN KEY(project_id,dst) REFERENCES entry(project_id,id)
+);
+-- 个人版的推荐历史全局去重，命中多个方向或订阅时合并理由。
+CREATE TABLE event (
+  id INTEGER PRIMARY KEY, work_id INTEGER NOT NULL REFERENCES work(id),
+  edition_id INTEGER NOT NULL, kind TEXT NOT NULL, change_key TEXT NOT NULL,
+  reasons TEXT NOT NULL, created_at TEXT NOT NULL, UNIQUE(work_id,kind,change_key),
+  FOREIGN KEY(work_id,edition_id) REFERENCES edition(work_id,id)
+);
+-- kind=new 时 change_key 恒为 first。不同渠道的重试复用同一事件。
+CREATE UNIQUE INDEX first_recommendation ON event(work_id) WHERE kind=&#x27;new&#x27;;
+CREATE TABLE inbox (
+  event_id INTEGER PRIMARY KEY REFERENCES event(id),
+  route TEXT NOT NULL CHECK(route IN (&#x27;priority&#x27;,&#x27;digest&#x27;)),
+  batch_key TEXT, visible_at TEXT NOT NULL, read_at TEXT, archived_at TEXT
+);
+CREATE TABLE checkpoint (
+  source TEXT NOT NULL, query_fingerprint TEXT NOT NULL, completed_until TEXT NOT NULL,
+  PRIMARY KEY(source,query_fingerprint)
+);
+CREATE TABLE model_run (
+  id INTEGER PRIMARY KEY, project_id INTEGER NOT NULL REFERENCES project(id),
+  purpose TEXT NOT NULL, policy_revision INTEGER NOT NULL, model TEXT NOT NULL,
+  prompt_version TEXT NOT NULL, input_digest TEXT NOT NULL, decision TEXT NOT NULL,
+  usage_json TEXT, created_at TEXT NOT NULL
+);
+</pre></details></section>
+</main>
+<script>
+const steps=[
+['01　提交代码与实验笔记','项目时间线','弱反射附近出现可疑同相轴','Git 提交能定位采样器的改动，Markdown 笔记报告了可疑现象。系统分别记录实现与观察，等待确认。','还不能证明是扩散模型引入了伪反射。'],
+['02　关注作者发布预印本','重点提醒 · 1 条新作','作者提出观测频带一致性约束','作者与方向同时命中，先展示预印本原文。解析完消融表后，在原提醒中补充证据和与项目的联系。','同文被多个来源收录，周报不重复推送。'],
+['03　找到一篇反例','选题工作台 · 新草稿','带内改善是否能带来带外改善？','另一项工作指出带内拟合更好，带外未见改善。将问题缩小到弱反射窗，用已知宽频参考的留出数据、相同种子与步数，只开关约束。','如果只有带内改善，本次假设未获支持。'],
+['04　记录实验未达预期','项目时间线 · 否决记录','保留失败条件，暂停相同建议','将结果图、数据切分、配置和代码版本绑定到假设。后续检索命中类似方案时，先比较数据域与干预变量。','同一条件下换个题目，不会触发再次推荐。'],
+['05　预印本正式发表','版本变化 · 1 条更新','已读笔记仍指向当时的预印本','核对正式版是否新增真实数据或改变关键实验。如果只有出版信息变化，保留原决策。','只有新证据改变了原来的失败条件，才建议重新评估。']
+]
+function choose(i){let s=steps[i];document.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));document.getElementById('demo').innerHTML='<small>'+s[1]+'</small><h3>'+s[2]+'</h3><p>'+s[3]+'</p><p><strong>'+s[4]+'</strong></p>'}
+steps.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s[0];b.onclick=()=>choose(i);document.getElementById('controls').append(b)})
+function render(){let links=[...document.querySelectorAll('nav a')];let hash=links.some(a=>a.hash===location.hash)?location.hash:'#overview';links.forEach(a=>a.classList.toggle('on',a.hash===hash));document.querySelectorAll('section').forEach(s=>s.hidden='#'+s.id!==hash);window.scrollTo(0,0)}
+choose(0);render();window.onhashchange=render
+</script></html>

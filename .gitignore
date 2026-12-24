@@ -1,0 +1,15 @@
+__pycache__/
+node_modules/
+*.sqlite*
+*.db
+.env
+.venv/
+*.log
+*.pyc
+ui-check.png
+dist/
+.build/
+# Local desktop artifacts and temporary smoke-test files
+*.bak
+live.*
+ResearchPilot 桌面版.lnk
